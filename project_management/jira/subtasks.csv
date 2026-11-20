@@ -1,0 +1,11 @@
+Summary,Issue Type,Issue Key,Parent,Description,Priority,Labels,Story Points,Sprint,Status,Components
+"Implement uniform success and error envelopes",Sub-task,CH-201,CH-103,"Add success and failure helpers and a single ApiError handler with stable codes.",High,"backend,api",2,CH Sprint 1,Done,API
+"Validate eligibility criteria inputs",Sub-task,CH-202,CH-121,"Reject unknown branches, CGPA outside 0 to 10 and negative backlogs with 422 responses.",High,"backend,validation",2,CH Sprint 3,Done,API
+"Implement CGPA, backlog, branch, year and resume checks",Sub-task,CH-203,CH-126,"Return pass or fail with required and actual values plus a human-readable message.",Highest,"backend,testing",3,CH Sprint 3,Done,API
+"Block duplicates, closed jobs, expired deadlines and ineligible students",Sub-task,CH-204,CH-130,"Return 409 for duplicates and closed or expired roles and 403 with reasons for ineligible students.",Highest,"backend,validation",2,CH Sprint 4,Done,API
+"Create placement when status becomes Selected",Sub-task,CH-205,CH-132,"Insert one published placement per student and job inside the status transaction.",Highest,"backend,workflow",2,CH Sprint 4,Done,API
+"Remove placement when status leaves Selected",Sub-task,CH-206,CH-132,"Delete the derived placement so results stay consistent with the pipeline.",High,"backend,workflow",1,CH Sprint 4,Done,API
+"Build table, pagination and search primitives",Sub-task,CH-207,CH-145,"Provide consistent table headers, row states and pagination controls across list screens.",Medium,"frontend,ui",2,CH Sprint 2,Done,UI
+"Build modal, confirm and toast primitives",Sub-task,CH-208,CH-145,"Support accessible dialogs, destructive confirmation and transient success or error feedback.",Medium,"frontend,ui",2,CH Sprint 2,Done,UI
+"Add authorization matrix tests",Sub-task,CH-209,CH-149,"Parametrize protected endpoints without tokens and verify wrong-role and ownership denials.",Highest,"testing,security",3,CH Sprint 6,Done,Testing
+"Add eligibility boundary tests",Sub-task,CH-210,CH-149,"Test exact CGPA, exact backlog maximum, empty branches, missing criteria and multiple failures.",High,"testing,backend",2,CH Sprint 3,Done,Testing

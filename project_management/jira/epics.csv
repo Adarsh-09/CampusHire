@@ -1,0 +1,10 @@
+Summary,Issue Type,Issue Key,Epic Name,Description,Priority,Labels,Status,Components
+"Foundations and DevOps",Epic,CH-E1,"Foundations and DevOps","Set up the repository, containers, application factory, schema and reproducible demo data.",High,"devops,backend,database",Done,DevOps
+"Authentication and access control",Epic,CH-E2,"Authentication and access control","Deliver secure registration, login, JWT handling and role-based authorization across every endpoint.",Highest,"security,backend,frontend",Done,API
+"Student management",Epic,CH-E3,"Student management","Manage academic profiles, resumes and self-service updates for graduating students.",High,"backend,frontend",Done,API
+"Company and opportunity management",Epic,CH-E4,"Company and opportunity management","Manage recruiting partners and campus opportunities with structured eligibility criteria.",High,"backend,frontend",Done,API
+"Eligibility engine",Epic,CH-E5,"Eligibility engine","Evaluate students against job criteria deterministically and explain every failed requirement.",Highest,"backend,testing",Done,API
+"Applications and placement workflow",Epic,CH-E6,"Applications and placement workflow","Accept guarded applications, track stages and publish placement results automatically.",Highest,"backend,frontend",Done,API
+"Analytics, reports and dashboards",Epic,CH-E7,"Analytics, reports and dashboards","Give each role live dashboards and season-wide reports with CSV export.",High,"analytics,backend,frontend",Done,UI
+"Frontend experience and design system",Epic,CH-E8,"Frontend experience and design system","Build a consistent, responsive enterprise UI shared across 17 screens.",High,"frontend,design",Done,UI
+"Quality assurance and documentation",Epic,CH-E9,"Quality assurance and documentation","Prove correctness with automated tests and deliver complete project documentation and Jira artifacts.",High,"testing,docs",Done,Documentation
