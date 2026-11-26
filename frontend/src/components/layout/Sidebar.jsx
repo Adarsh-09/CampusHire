@@ -117,7 +117,7 @@ export default function Sidebar({ open, onClose }) {
                 `group flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors ${
                   isActive
                     ? "border border-white/10 bg-[#1a1e28] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                    : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                    : "text-slate-400 hover:bg-white/5 hover:text-white"
                 }`
               }
             >
@@ -125,7 +125,9 @@ export default function Sidebar({ open, onClose }) {
                 <>
                   <Icon
                     size={16}
-                    className={`shrink-0 ${isActive ? "text-brand-400" : "text-slate-500 group-hover:text-slate-300"}`}
+                    className={`shrink-0 transition-colors ${
+                      isActive ? "text-brand-400" : "text-slate-400 group-hover:text-white"
+                    }`}
                   />
                   <span className="truncate">{label}</span>
                 </>
@@ -139,10 +141,25 @@ export default function Sidebar({ open, onClose }) {
             <NavLink
               to="/profile"
               onClick={onClose}
-              className="mb-2 flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium text-slate-400 transition hover:bg-white/5 hover:text-slate-200"
+              className={({ isActive }) =>
+                `group mb-2 flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium transition-colors ${
+                  isActive
+                    ? "border border-white/10 bg-[#1a1e28] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                    : "text-slate-400 hover:bg-white/5 hover:text-white"
+                }`
+              }
             >
-              <UserRound size={16} className="text-slate-500" />
-              My Profile
+              {({ isActive }) => (
+                <>
+                  <UserRound
+                    size={16}
+                    className={`shrink-0 transition-colors ${
+                      isActive ? "text-brand-400" : "text-slate-400 group-hover:text-white"
+                    }`}
+                  />
+                  <span>My Profile</span>
+                </>
+              )}
             </NavLink>
           )}
           <div className="flex items-center gap-3 rounded-lg border border-white/5 bg-[#11141c] p-2.5">

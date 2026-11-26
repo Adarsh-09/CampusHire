@@ -97,7 +97,7 @@ export default function Topbar({ onMenu }) {
             aria-controls="user-menu"
           >
             <Avatar name={user?.full_name} size="sm" />
-            <span className="hidden max-w-[130px] truncate text-[13px] font-medium text-slate-200 sm:block">
+            <span className="hidden max-w-[130px] truncate text-[13px] font-medium text-slate-300 sm:block">
               {user?.full_name}
             </span>
             <ChevronDown size={14} className="text-slate-500" />

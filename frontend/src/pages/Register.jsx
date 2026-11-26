@@ -182,7 +182,7 @@ export default function Register() {
               className={`flex items-center justify-center gap-2.5 rounded-lg px-4 py-2.5 transition ${
                 role === key
                   ? "border border-white/10 bg-[#1a1e28] text-white shadow-sm"
-                  : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
+                  : "text-slate-400 hover:bg-white/5 hover:text-white"
               }`}
             >
               <Icon size={16} className={role === key ? "text-brand-400" : "text-slate-500"} />
