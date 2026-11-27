@@ -81,7 +81,7 @@ function StudentEligibility() {
         title="See exactly where you qualify"
         description="Every open role is evaluated against your live academic profile, with the specific reason whenever a criterion is not met."
         actions={
-          <div className="flex items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-3.5 py-2 text-[12px] font-medium text-brand-700">
+          <div className="flex items-center gap-2 rounded-xl border border-brand-500/30 bg-brand-500/10 px-3.5 py-2 text-[12px] font-medium text-brand-300">
             <Sparkles size={14} />
             {eligible.length} of {evaluated.length} roles matched
           </div>
@@ -212,7 +212,7 @@ function StudentEligibility() {
                       </p>
                       <ul className="mt-1 space-y-0.5">
                         {result.reasons?.map((reason) => (
-                          <li key={reason} className="text-[11px] leading-snug text-rose-600">
+                          <li key={reason} className="text-[11px] leading-snug text-rose-400">
                             • {reason}
                           </li>
                         ))}
@@ -494,8 +494,8 @@ function ReviewerEligibility() {
                     <span
                       className={
                         row.student.backlogs > (selectedJob?.eligibility?.max_backlogs ?? 0)
-                          ? "font-semibold text-rose-600"
-                          : "text-slate-600"
+                          ? "font-semibold text-rose-400"
+                          : "text-slate-400"
                       }
                     >
                       {row.student.backlogs}
@@ -506,13 +506,13 @@ function ReviewerEligibility() {
                   </Td>
                   <Td className="whitespace-normal">
                     {row.eligibility.eligible ? (
-                      <p className="max-w-[280px] text-[11px] leading-relaxed text-emerald-600">
+                      <p className="max-w-[280px] text-[11px] leading-relaxed text-emerald-400">
                         Meets all {row.eligibility.checks.length} criteria.
                       </p>
                     ) : (
                       <ul className="max-w-[320px] space-y-0.5">
                         {row.eligibility.reasons.map((reason) => (
-                          <li key={reason} className="flex items-start gap-1 text-[11px] leading-snug text-rose-600">
+                          <li key={reason} className="flex items-start gap-1 text-[11px] leading-snug text-rose-400">
                             <XCircle size={11} className="mt-0.5 shrink-0" />
                             {reason}
                           </li>

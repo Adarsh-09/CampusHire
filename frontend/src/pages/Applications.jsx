@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ClipboardList,
   Download,
@@ -190,11 +191,11 @@ export default function Applications() {
                 : "Start with the job board and apply to roles you're eligible for."
             }
             action={
-              <a href="/jobs">
+              <Link to="/jobs">
                 <Button size="sm" variant="secondary">
                   Browse opportunities
                 </Button>
-              </a>
+              </Link>
             }
           />
         ) : (

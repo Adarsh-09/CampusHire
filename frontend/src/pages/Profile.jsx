@@ -81,33 +81,29 @@ function ProfileHero({ user, student }) {
   }[user?.role] || { label: "Member", tone: "neutral" };
 
   return (
-    <Card padded={false} className="overflow-hidden">
-      <div className="relative h-24 bg-gradient-to-r from-navy-950 via-navy-900 to-brand-900">
-        <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,white,transparent_45%)]" />
-      </div>
-      <div className="flex flex-wrap items-end gap-4 px-5 pb-5">
-        <div className="-mt-9 rounded-2xl ring-4 ring-slate-100">
-          <Avatar name={user?.full_name} size="xl" square />
-        </div>
+    <Card className="relative overflow-hidden p-6">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-500/40 to-transparent" />
+      <div className="flex flex-wrap items-center gap-4">
+        <Avatar name={user?.full_name} size="lg" square />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-xl font-bold text-slate-900">{user?.full_name}</h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-display text-xl font-bold text-white">{user?.full_name}</h1>
             <Badge tone={meta.tone} dot>
               {meta.label}
             </Badge>
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <Mail size={13} /> {user?.email}
+              <Mail size={13} className="text-slate-500" /> {user?.email}
             </span>
             {user?.phone && (
               <span className="inline-flex items-center gap-1.5">
-                <Phone size={13} /> {user.phone}
+                <Phone size={13} className="text-slate-500" /> {user.phone}
               </span>
             )}
             {isStudent && student && (
               <span className="inline-flex items-center gap-1.5">
-                <GraduationCap size={13} /> {student.enrollment_no} · {student.department}
+                <GraduationCap size={13} className="text-slate-500" /> {student.enrollment_no} · {student.department}
               </span>
             )}
           </div>
@@ -358,7 +354,7 @@ function ResumeCard({ student, onUploaded }) {
       {student.has_resume ? (
         <div className="mt-4 rounded-xl border border-slate-200 p-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-500">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-500/15 text-rose-300">
               <FileText size={17} />
             </span>
             <div className="min-w-0 flex-1">
@@ -397,7 +393,7 @@ function ResumeCard({ student, onUploaded }) {
         <button
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="mt-4 flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center transition hover:border-brand-300 hover:bg-brand-50/40"
+          className="mt-4 flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-white/10 bg-[#0b0d14] px-4 py-8 text-center transition hover:border-brand-500/40 hover:bg-brand-500/10"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-brand-600 shadow-sm">
             <UploadCloud size={20} />
@@ -495,9 +491,12 @@ function AccountForm({ user, onRefreshUser }) {
             value={form.phone}
             onChange={(event) => setForm({ ...form, phone: event.target.value })}
           />
-          <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-[12px] text-slate-500">
-            <BadgeCheck size={15} className="text-emerald-500" />
-            {user?.is_active ? "Account active" : "Account deactivated"}
+          <div>
+            <p className="field-label">Account status</p>
+            <div className="flex h-10 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3.5 text-[13px] text-slate-300">
+              <BadgeCheck size={15} className="text-emerald-400" />
+              {user?.is_active ? "Account active" : "Account deactivated"}
+            </div>
           </div>
         </div>
         <div className="flex justify-end border-t border-slate-100 pt-4">
@@ -565,6 +564,7 @@ function SecurityCard() {
           id="new_password"
           label="New password"
           type="password"
+          icon={KeyRound}
           autoComplete="new-password"
           value={form.next}
           onChange={(event) => setForm({ ...form, next: event.target.value })}
@@ -574,12 +574,13 @@ function SecurityCard() {
           id="confirm_new_password"
           label="Confirm new password"
           type="password"
+          icon={KeyRound}
           autoComplete="new-password"
           value={form.confirm}
           onChange={(event) => setForm({ ...form, confirm: event.target.value })}
           required
         />
-        <Button type="submit" variant="dark" icon={KeyRound} loading={saving} className="w-full">
+        <Button type="submit" variant="secondary" icon={KeyRound} loading={saving} className="w-full">
           Update password
         </Button>
       </form>

@@ -42,7 +42,6 @@ export default function Students() {
   const [year, setYear] = useState("");
   const [placed, setPlaced] = useState("");
   const [page, setPage] = useState(1);
-  const [meta, setMeta] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -50,7 +49,7 @@ export default function Students() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [options, setOptions] = useState({ departments: [], years: [] });
 
-  const { data: students, loading, error, refetch } = useApi(
+  const { data: students, meta, loading, error, refetch } = useApi(
     () =>
       api.get("/students", {
         params: {
@@ -74,7 +73,7 @@ export default function Students() {
           years: response.data.data.graduation_years,
         })
       )
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {

@@ -3,12 +3,12 @@ import {
   BarChart3,
   BriefcaseBusiness,
   Building2,
+  ChevronRight,
   ClipboardList,
   GraduationCap,
   LayoutDashboard,
   ShieldCheck,
   Trophy,
-  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -32,7 +32,6 @@ const NAV = {
     { to: "/eligibility", label: "Eligibility Check", icon: ShieldCheck },
     { to: "/applications", label: "My Applications", icon: ClipboardList },
     { to: "/placements", label: "Placement Results", icon: Trophy },
-    { to: "/profile", label: "My Profile", icon: UserRound },
   ],
   company: [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -40,7 +39,6 @@ const NAV = {
     { to: "/applications", label: "Applicants", icon: ClipboardList },
     { to: "/eligibility", label: "Eligibility Review", icon: ShieldCheck },
     { to: "/placements", label: "Placement Results", icon: Trophy },
-    { to: "/company-profile", label: "Company Profile", icon: Building2 },
   ],
 };
 
@@ -137,38 +135,33 @@ export default function Sidebar({ open, onClose }) {
         </nav>
 
         <div className="border-t border-white/5 p-3.5">
-          {user?.role !== "company" && (
-            <NavLink
-              to="/profile"
-              onClick={onClose}
-              className={({ isActive }) =>
-                `group mb-2 flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium transition-colors ${
-                  isActive
-                    ? "border border-white/10 bg-[#1a1e28] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                    : "text-slate-400 hover:bg-white/5 hover:text-white"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <UserRound
-                    size={16}
-                    className={`shrink-0 transition-colors ${
-                      isActive ? "text-brand-400" : "text-slate-400 group-hover:text-white"
-                    }`}
-                  />
-                  <span>My Profile</span>
-                </>
-              )}
-            </NavLink>
-          )}
-          <div className="flex items-center gap-3 rounded-lg border border-white/5 bg-[#11141c] p-2.5">
-            <Avatar name={user?.full_name} size="sm" />
-            <div className="min-w-0">
-              <p className="truncate text-[12.5px] font-medium text-white">{user?.full_name}</p>
-              <p className="truncate text-[11px] text-slate-500">{ROLE_LABEL[user?.role]}</p>
-            </div>
-          </div>
+          <NavLink
+            to={user?.role === "company" ? "/company-profile" : "/profile"}
+            onClick={onClose}
+            className={({ isActive }) =>
+              `group flex items-center gap-3 rounded-lg border p-2.5 transition-colors ${
+                isActive
+                  ? "border-brand-500/30 bg-[#1a1e28] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                  : "border-white/5 bg-[#11141c] hover:border-white/10 hover:bg-[#1a1e28]"
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Avatar name={user?.full_name} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12.5px] font-medium text-white">{user?.full_name}</p>
+                  <p className="truncate text-[11px] text-slate-500">{ROLE_LABEL[user?.role]}</p>
+                </div>
+                <ChevronRight
+                  size={14}
+                  className={`shrink-0 transition-colors ${
+                    isActive ? "text-brand-400" : "text-slate-500 group-hover:text-white"
+                  }`}
+                />
+              </>
+            )}
+          </NavLink>
         </div>
       </aside>
     </>

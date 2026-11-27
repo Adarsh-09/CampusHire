@@ -70,9 +70,10 @@ def _apply_eligibility(job: JobOpportunity, raw):
     criteria.requires_resume = boolean(
         raw, "requires_resume", default=criteria.requires_resume or False
     )
-    criteria.additional_requirements = string(
-        raw, "additional_requirements", max_length=2000
-    ) or criteria.additional_requirements
+    if "additional_requirements" in raw:
+        criteria.additional_requirements = string(
+            raw, "additional_requirements", max_length=2000
+        ) or None
     job.eligibility = criteria
 
 
@@ -120,7 +121,8 @@ def list_jobs():
         query = query.filter(JobOpportunity.status == request.args["status"])
 
     if request.args.get("company_id"):
-        query = query.filter(JobOpportunity.company_id == request.args["company_id"])
+        company_id = integer(request.args, "company_id", required=True, minimum=1)
+        query = query.filter(JobOpportunity.company_id == company_id)
     if request.args.get("job_type"):
         query = query.filter(JobOpportunity.job_type == request.args["job_type"])
     if request.args.get("work_mode"):
@@ -140,7 +142,7 @@ def list_jobs():
     total = query.count()
     jobs = (
         query.order_by(
-            JobOpportunity.status == "Open",
+            (JobOpportunity.status == "Open").desc(),
             JobOpportunity.deadline.asc(),
         )
         .offset((page - 1) * per_page)

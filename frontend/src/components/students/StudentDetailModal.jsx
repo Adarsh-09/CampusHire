@@ -115,7 +115,7 @@ export default function StudentDetailModal({ open, onClose, student, onEdit }) {
           {student.has_resume ? (
             <div className="mt-2 flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-500">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/15 text-rose-300">
                   <FileText size={15} />
                 </span>
                 <p className="truncate text-[12px] font-medium text-slate-700">

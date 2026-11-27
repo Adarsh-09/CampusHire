@@ -40,8 +40,14 @@ import {
 export default function StudentDashboard() {
   const { user } = useAuth();
   const { data, loading, error, refetch } = useApi(() =>
-    Promise.all([api.get("/analytics/student"), api.get("/students/me")]).then(([overview, profile]) => ({
-      data: { ...overview.data.data, profile: profile.data.data },
+    Promise.all([
+      api.get("/analytics/student"),
+      api.get("/students/me").catch(() => ({ data: { data: null } })),
+    ]).then(([overview, profile]) => ({
+      data: {
+        ...overview.data.data,
+        ...(profile.data?.data ? { profile: profile.data.data } : {}),
+      },
     }))
   );
 
@@ -59,12 +65,18 @@ export default function StudentDashboard() {
     );
   }
   if (error) return <ErrorState error={error} onRetry={refetch} />;
+  if (!data?.stats) return <ErrorState error={{ message: "Dashboard data is unavailable." }} onRetry={refetch} />;
 
-  const { stats, profile, placement, recommended_jobs: recommendedJobs, recent_applications: applications } = data;
-  const firstName = user?.full_name?.split(" ")[0] || "there";
+  const stats = data.stats;
+  const profile = data.profile || data.student || {};
+  const placement = data.placement || null;
+  const recommendedJobs = data.recommended_jobs || [];
+  const applications = data.recent_applications || [];
+  const applicationsByStatus = data.applications_by_status || [];
+  const profileCompletion = profile.profile_completion ?? profile.profile_completeness ?? 0;
   const profileChecks = [
     { label: "Academic details", done: Boolean(profile.department && profile.cgpa > 0) },
-    { label: "Resume uploaded", done: profile.has_resume },
+    { label: "Resume uploaded", done: Boolean(profile.has_resume || profile.resume_url) },
     { label: "Skills added", done: profile.skills?.length > 0 },
     { label: "Contact details", done: Boolean(profile.phone) },
     { label: "Short bio", done: Boolean(profile.bio) },
@@ -86,7 +98,7 @@ export default function StudentDashboard() {
       />
 
       {placement && (
-        <div className="relative overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-slate-100 to-slate-100 p-5 shadow-card">
+        <div className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/15 via-[#11141c] to-[#11141c] p-5 shadow-card">
           <div className="flex flex-wrap items-center gap-4">
             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
               <Trophy size={22} />
@@ -98,14 +110,14 @@ export default function StudentDashboard() {
               <h2 className="mt-0.5 font-display text-lg font-bold text-slate-900">
                 {placement.role_title} at {placement.company?.name}
               </h2>
-              <p className="mt-0.5 text-[12.5px] text-slate-500">
+              <p className="mt-0.5 text-[12.5px] text-slate-400">
                 {formatPackage(placement.package_lpa)} · {placement.location || "Location shared by recruiter"} · Offer date{" "}
                 {formatDate(placement.offer_date)}
               </p>
             </div>
             <Link
               to="/placements"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-slate-100 px-3.5 py-2 text-[12.5px] font-semibold text-emerald-300 transition hover:bg-emerald-500/10"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-[12.5px] font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
             >
               View result <ArrowUpRight size={14} />
             </Link>
@@ -116,26 +128,26 @@ export default function StudentDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Eligible opportunities"
-          value={stats.eligible_jobs}
-          helper={`${stats.open_jobs} open roles on campus`}
+          value={stats.eligible_jobs ?? stats.eligible_jobs_count ?? 0}
+          helper={`${stats.open_jobs ?? recommendedJobs.length} open roles on campus`}
           icon={CheckCircle2}
         />
         <StatCard
           label="Applications"
-          value={stats.applications}
-          helper={`${stats.in_progress} still in progress`}
+          value={stats.applications ?? stats.applied_count ?? applications.length}
+          helper={`${stats.in_progress ?? 0} still in progress`}
           icon={ClipboardList}
         />
         <StatCard
           label="Interviews & shortlists"
-          value={stats.interviews}
+          value={stats.interviews ?? stats.interviews_count ?? 0}
           helper="Active conversations with recruiters"
           icon={Video}
         />
         <StatCard
           label="Offers"
-          value={stats.offers}
-          helper={stats.offers ? "Congratulations on the offer!" : "Your first offer is ahead"}
+          value={stats.offers ?? stats.offers_count ?? 0}
+          helper={(stats.offers ?? stats.offers_count) ? "Congratulations on the offer!" : "Your first offer is ahead"}
           icon={Trophy}
         />
       </div>
@@ -184,7 +196,7 @@ export default function StudentDashboard() {
                       <Badge tone="brand">{job.job_type}</Badge>
                     </div>
                     <p className="mt-0.5 truncate text-[11.5px] text-slate-500">
-                      {job.company?.name} · {job.location} · {formatPackage(job.package_lpa)}
+                      {typeof job.company === "object" ? job.company?.name : job.company} · {job.location} · {formatPackage(job.package_lpa)}
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
@@ -192,10 +204,10 @@ export default function StudentDashboard() {
                       <p className="text-[11px] font-medium text-slate-500">{relativeDeadline(job.deadline)}</p>
                       <p className="text-[10.5px] text-slate-400">Apply by {formatDate(job.deadline)}</p>
                     </div>
-                    <EligibilityBadge eligible={job.eligibility_result.eligible} />
+                    <EligibilityBadge eligible={job.eligibility_result ? job.eligibility_result.eligible : true} />
                     <ArrowRight
                       size={15}
-                      className="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-500"
+                      className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-400"
                     />
                   </div>
                 </Link>
@@ -209,25 +221,25 @@ export default function StudentDashboard() {
           <div className="mt-4 flex items-center gap-4">
             <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
               <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80">
-                <circle cx="40" cy="40" r="34" fill="none" stroke="#f1f5f9" strokeWidth="8" />
+                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="8" />
                 <circle
                   cx="40"
                   cy="40"
                   r="34"
                   fill="none"
-                  stroke="#2563eb"
+                  stroke="#f0a030"
                   strokeWidth="8"
                   strokeLinecap="round"
-                  strokeDasharray={`${(profile.profile_completion / 100) * 213.6} 213.6`}
+                  strokeDasharray={`${(profileCompletion / 100) * 213.6} 213.6`}
                 />
               </svg>
               <span className="absolute font-display text-lg font-bold text-slate-900">
-                {profile.profile_completion}%
+                {profileCompletion}%
               </span>
             </div>
             <div className="min-w-0">
               <p className="text-[12.5px] font-semibold text-slate-800">
-                {profile.profile_completion >= 80 ? "Nomination ready" : "A few steps to go"}
+                {profileCompletion >= 80 ? "Nomination ready" : "A few steps to go"}
               </p>
               <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">
                 {profile.has_resume
@@ -289,21 +301,36 @@ export default function StudentDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {applications.map((application) => (
-                    <tr key={application.id} className="transition hover:bg-slate-50/70">
-                      <Td>
-                        <p className="text-[12.5px] font-semibold text-slate-800">{application.job?.title}</p>
-                        <p className="text-[11px] text-slate-500">
-                          {formatPackage(application.job?.package_lpa)} · {application.job?.location}
-                        </p>
-                      </Td>
-                      <Td className="text-[12.5px]">{application.company?.name}</Td>
-                      <Td className="text-[12px]">{formatDate(application.applied_at)}</Td>
-                      <Td>
-                        <StatusBadge status={application.status} />
-                      </Td>
-                    </tr>
-                  ))}
+                  {applications.map((application) => {
+                    const jobTitle = application.job?.title || application.role_title || "Campus Role";
+                    const packageLpa = application.job?.package_lpa ?? application.package_lpa;
+                    const location = application.job?.location || application.location;
+                    const subtext = [packageLpa ? formatPackage(packageLpa) : null, location]
+                      .filter(Boolean)
+                      .join(" · ");
+                    const companyName =
+                      (typeof application.company === "object"
+                        ? application.company?.name
+                        : application.company) || "Recruiter";
+
+                    return (
+                      <tr key={application.id} className="transition hover:bg-slate-50/70">
+                        <Td>
+                          <p className="text-[12.5px] font-semibold text-slate-800">{jobTitle}</p>
+                          {subtext && (
+                            <p className="text-[11px] text-slate-500">
+                              {subtext}
+                            </p>
+                          )}
+                        </Td>
+                        <Td className="text-[12.5px]">{companyName}</Td>
+                        <Td className="text-[12px]">{formatDate(application.applied_at || application.applied_date)}</Td>
+                        <Td>
+                          <StatusBadge status={application.status} />
+                        </Td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </TableWrap>
             </div>
@@ -313,7 +340,7 @@ export default function StudentDashboard() {
         <Card className="xl:col-span-4">
           <CardHeader title="Application mix" description="Where you stand this season" />
           <div className="mt-4 space-y-3">
-            {data.applications_by_status.map((item) => {
+            {applicationsByStatus.map((item) => {
               const total = applications.length || 1;
               return (
                 <div key={item.status}>

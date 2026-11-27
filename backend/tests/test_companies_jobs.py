@@ -198,3 +198,26 @@ def test_students_only_see_non_draft_jobs(app, client, student_headers, company_
 def test_students_cannot_see_applicants(client, student_headers, job_id):
     response = client.get(f"/api/jobs/{job_id}/applicants", headers=student_headers)
     assert response.status_code == 403
+
+
+def test_jobs_ordered_open_first_and_clear_additional_requirements(
+    app, client, company_headers
+):
+    closed_id = create_job(app, title="Closed Role", status="Closed", deadline_days=2)
+    open_id = create_job(app, title="Open Role", status="Open", deadline_days=10)
+
+    listing = client.get("/api/jobs", headers=company_headers)
+    assert listing.status_code == 200
+    ids = [job["id"] for job in listing.get_json()["data"]]
+    assert ids.index(open_id) < ids.index(closed_id)
+
+    cleared = client.put(
+        f"/api/jobs/{open_id}",
+        json={"eligibility": {"additional_requirements": ""}},
+        headers=company_headers,
+    )
+    assert cleared.status_code == 200
+    assert cleared.get_json()["data"]["eligibility"]["additional_requirements"] is None
+
+    bad_filter = client.get("/api/jobs?company_id=abc", headers=company_headers)
+    assert bad_filter.status_code == 422

@@ -98,28 +98,24 @@ export default function CompanyProfile() {
 
   return (
     <div className="space-y-5">
-      <Card padded={false} className="overflow-hidden">
-        <div className="relative h-24 bg-gradient-to-r from-violet-950 via-navy-900 to-brand-900">
-          <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_80%_10%,white,transparent_45%)]" />
-        </div>
-        <div className="flex flex-wrap items-end gap-4 px-5 pb-5">
-          <div className="-mt-9 rounded-2xl ring-4 ring-slate-100">
-            <Avatar name={company.name} size="xl" square />
-          </div>
+      <Card className="relative overflow-hidden p-6">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-500/40 to-transparent" />
+        <div className="flex flex-wrap items-center gap-4">
+          <Avatar name={company.name} size="lg" square />
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-xl font-bold text-slate-900">{company.name}</h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-display text-xl font-bold text-white">{company.name}</h1>
               <Badge tone={RECRUITMENT_TONE[company.recruitment_status] || "neutral"} dot>
                 {company.recruitment_status}
               </Badge>
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-slate-500">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-slate-400">
               <span className="inline-flex items-center gap-1.5">
-                <Building2 size={13} /> {company.industry}
+                <Building2 size={13} className="text-slate-500" /> {company.industry}
               </span>
               {company.location && (
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin size={13} /> {company.location}
+                  <MapPin size={13} className="text-slate-500" /> {company.location}
                 </span>
               )}
               {company.website && (
@@ -127,14 +123,14 @@ export default function CompanyProfile() {
                   href={company.website}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 font-medium text-brand-600 hover:text-brand-700"
+                  className="inline-flex items-center gap-1.5 font-medium text-brand-400 hover:text-brand-300"
                 >
                   <Globe size={13} /> Website
                 </a>
               )}
             </div>
           </div>
-          <div className="grid w-full grid-cols-3 gap-2 sm:w-auto">
+          <div className="grid w-full grid-cols-3 gap-2.5 sm:w-auto">
             {[
               { icon: BriefcaseBusiness, label: "Roles", value: company.job_count ?? 0 },
               { icon: Users, label: "Open", value: company.open_job_count ?? 0 },
@@ -142,11 +138,11 @@ export default function CompanyProfile() {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-center"
+                className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-center"
               >
-                <stat.icon size={14} className="mx-auto text-brand-600" />
-                <p className="mt-1 font-display text-base font-bold text-slate-900">{stat.value}</p>
-                <p className="text-[9.5px] font-semibold text-slate-400">
+                <stat.icon size={14} className="mx-auto text-brand-400" />
+                <p className="mt-1 font-display text-base font-bold text-white">{stat.value}</p>
+                <p className="text-[10px] font-medium text-slate-400">
                   {stat.label}
                 </p>
               </div>
@@ -271,8 +267,8 @@ export default function CompanyProfile() {
                   body: "Offer outcomes are attributed to your company across all analytics.",
                 },
               ].map((item) => (
-                <div key={item.title} className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
-                  <item.icon size={16} className="mt-0.5 shrink-0 text-brand-600" />
+                <div key={item.title} className="flex items-start gap-2.5 rounded-xl border border-white/5 bg-white/[0.03] p-3">
+                  <item.icon size={16} className="mt-0.5 shrink-0 text-brand-400" />
                   <div>
                     <p className="text-[12px] font-semibold text-slate-800">{item.title}</p>
                     <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{item.body}</p>

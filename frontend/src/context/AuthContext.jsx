@@ -18,6 +18,14 @@ export const DEMO_FALLBACKS = {
     full_name: "Aarav Mehta",
     role: "student",
     is_active: true,
+    profile: {
+      id: 1,
+      enrollment_no: "IT21B001",
+      department: "Information Technology",
+      cgpa: 8.9,
+      backlogs: 0,
+      graduation_year: 2026,
+    },
   },
   "talent@technova.com": {
     id: 3,
@@ -25,6 +33,13 @@ export const DEMO_FALLBACKS = {
     full_name: "Technova Recruiting",
     role: "company",
     is_active: true,
+    profile: {
+      id: 1,
+      name: "Technova Systems",
+      industry: "Cloud Infrastructure",
+      location: "Bengaluru, Karnataka",
+      recruitment_status: "Actively Hiring",
+    },
   },
 };
 

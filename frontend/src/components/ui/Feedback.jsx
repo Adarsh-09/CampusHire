@@ -18,8 +18,8 @@ export function PageLoading() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50">
       <div className="flex flex-col items-center gap-4">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-white shadow-lift">
-          <Spinner size={22} className="text-white" />
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#11141c] text-brand-400 shadow-lift">
+          <Spinner size={22} className="text-brand-400" />
         </div>
         <p className="text-sm font-medium text-slate-500">Loading CampusHire…</p>
       </div>

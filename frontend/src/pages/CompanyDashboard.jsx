@@ -66,15 +66,20 @@ export default function CompanyDashboard() {
     );
   }
   if (error) return <ErrorState error={error} onRetry={refetch} />;
+  if (!data?.stats) return <ErrorState error={{ message: "Dashboard data is unavailable." }} onRetry={refetch} />;
 
-  const { stats, funnel, recent_applications: applications, jobs } = data;
+  const stats = data.stats;
+  const companyProfile = company || data.company || {};
+  const funnel = data.funnel || [];
+  const applications = data.recent_applications || data.recent_applicants || [];
+  const jobs = data.jobs || [];
   const funnelData = funnel.filter((item) => item.count > 0);
 
   return (
     <div className="space-y-5">
       <PageHeader
         eyebrow="Recruiter workspace"
-        title={`Hiring at ${company?.name || "your company"}`}
+        title={`Hiring at ${companyProfile?.name || "your company"}`}
         description="Manage campus opportunities, review applicants and track your offer pipeline."
         actions={
           <>
@@ -96,18 +101,18 @@ export default function CompanyDashboard() {
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                {company?.recruitment_status || "Actively Hiring"}
+                {companyProfile?.recruitment_status || "Actively Hiring"}
               </span>
               <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight text-white">
-                {company?.name}
+                {companyProfile?.name}
               </h2>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-slate-300">
                 <span className="inline-flex items-center gap-1.5">
-                  <Building2 size={13} /> {company?.industry}
+                  <Building2 size={13} /> {companyProfile?.industry}
                 </span>
-                {company?.location && (
+                {companyProfile?.location && (
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin size={13} /> {company.location}
+                    <MapPin size={13} /> {companyProfile.location}
                   </span>
                 )}
               </p>
@@ -159,11 +164,11 @@ export default function CompanyDashboard() {
                 {formatPackage(stats.average_package)}
               </span>
             </div>
-            <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-3.5">
-              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-brand-800">
+            <div className="rounded-xl border border-brand-500/25 bg-brand-500/10 p-3.5">
+              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-brand-300">
                 <CalendarClock size={14} /> Keep your pipeline moving
               </p>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-brand-700/80">
+              <p className="mt-1 text-[11.5px] leading-relaxed text-slate-400">
                 Update candidate statuses after each round so the placement cell can publish
                 accurate results.
               </p>
@@ -216,7 +221,7 @@ export default function CompanyDashboard() {
             <div className="h-[280px] px-2 pb-3 pt-5">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={funnelData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="4 4" stroke="#eef2f7" vertical={false} />
+                  <CartesianGrid strokeDasharray="4 4" stroke="rgba(255,255,255,0.08)" vertical={false} />
                   <XAxis
                     dataKey="status"
                     tickLine={false}
@@ -322,31 +327,45 @@ export default function CompanyDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {applications.map((application) => (
-                  <tr key={application.id} className="transition hover:bg-slate-50/70">
-                    <Td>
-                      <div className="flex items-center gap-2.5">
-                        <Avatar name={application.student?.name} size="xs" />
-                        <div>
-                          <p className="text-[12.5px] font-semibold text-slate-800">
-                            {application.student?.name}
-                          </p>
-                          <p className="text-[11px] text-slate-500">
-                            {application.student?.department}
-                          </p>
+                {(applications || []).map((application) => {
+                  const studentName =
+                    application.student?.name || application.student_name || "Applicant";
+                  const department =
+                    application.student?.department || application.department || "";
+                  const jobTitle =
+                    application.job?.title || application.role_title || "Campus Role";
+                  const cgpa = application.student?.cgpa ?? application.cgpa;
+
+                  return (
+                    <tr key={application.id} className="transition hover:bg-slate-50/70">
+                      <Td>
+                        <div className="flex items-center gap-2.5">
+                          <Avatar name={studentName} size="xs" />
+                          <div>
+                            <p className="text-[12.5px] font-semibold text-slate-800">
+                              {studentName}
+                            </p>
+                            {department && (
+                              <p className="text-[11px] text-slate-500">
+                                {department}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </Td>
-                    <Td className="text-[12.5px]">{application.job?.title}</Td>
-                    <Td>
-                      <Badge tone="neutral">{application.student?.cgpa?.toFixed(2)}</Badge>
-                    </Td>
-                    <Td className="text-[12px]">{formatDate(application.applied_at)}</Td>
-                    <Td>
-                      <StatusBadge status={application.status} />
-                    </Td>
-                  </tr>
-                ))}
+                      </Td>
+                      <Td className="text-[12.5px]">{jobTitle}</Td>
+                      <Td>
+                        <Badge tone="neutral">
+                          {typeof cgpa === "number" ? cgpa.toFixed(2) : (cgpa ?? "—")}
+                        </Badge>
+                      </Td>
+                      <Td className="text-[12px]">{formatDate(application.applied_at || application.applied_date)}</Td>
+                      <Td>
+                        <StatusBadge status={application.status} />
+                      </Td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </TableWrap>
           </div>

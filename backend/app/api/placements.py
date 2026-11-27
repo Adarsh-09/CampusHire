@@ -41,7 +41,8 @@ def list_placements():
         query = query.filter(PlacementResult.company_id == user.company.id)
 
     if request.args.get("company_id"):
-        query = query.filter(PlacementResult.company_id == request.args["company_id"])
+        company_id = integer(request.args, "company_id", required=True, minimum=1)
+        query = query.filter(PlacementResult.company_id == company_id)
     if request.args.get("department"):
         query = query.join(Student).filter(Student.department == request.args["department"])
     if request.args.get("year"):

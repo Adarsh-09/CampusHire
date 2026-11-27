@@ -176,9 +176,9 @@ export default function CompanyFormModal({ open, onClose, company, onSaved, meta
           className="sm:col-span-2"
         />
         {!editing && (
-          <div className="rounded-xl border border-brand-100 bg-brand-50/50 p-4 sm:col-span-2">
-            <p className="text-[12px] font-semibold text-brand-900">Recruiter login (optional)</p>
-            <p className="mt-0.5 text-[11.5px] text-brand-700/80">
+          <div className="rounded-xl border border-brand-500/25 bg-brand-500/10 p-4 sm:col-span-2">
+            <p className="text-[12px] font-semibold text-brand-300">Recruiter login (optional)</p>
+            <p className="mt-0.5 text-[11.5px] text-slate-400">
               Create an account so the company can post jobs and manage applicants.
               Default password is Company@123 if left blank.
             </p>

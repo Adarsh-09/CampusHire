@@ -19,6 +19,7 @@ import {
 import HeroScene, { SceneBoundary } from "../components/landing/HeroScene";
 import { MonoText } from "../components/ui/MonoText";
 import api from "../lib/api";
+import { formatDate } from "../lib/format";
 import { MOCK_OVERVIEW } from "../lib/mockData";
 
 const fadeUp = {
@@ -87,29 +88,50 @@ export default function Landing() {
   const roles = overview?.roles?.length ? overview.roles : MOCK_OVERVIEW.roles;
 
   const filters = useMemo(() => {
-    const list = ["All 13", "Engineering 6", "Product 3", "Data & AI 2", "Systems 2"];
-    return list;
-  }, []);
+    const counts = {};
+    roles.forEach((role) => {
+      if (role.job_type) counts[role.job_type] = (counts[role.job_type] || 0) + 1;
+    });
+    return [
+      { key: "All", label: `All ${roles.length}` },
+      ...Object.entries(counts).map(([type, count]) => ({
+        key: type,
+        label: `${type} ${count}`,
+      })),
+    ];
+  }, [roles]);
+
+  const locations = useMemo(() => {
+    const set = new Set();
+    roles.forEach((role) => {
+      if (role.location) set.add(role.location);
+    });
+    return Array.from(set).sort();
+  }, [roles]);
 
   const visibleRoles = useMemo(() => {
     return roles.filter((role) => {
       const matchCat =
         filter === "All" ||
-        filter === "All 13" ||
-        role.job_type.toLowerCase().includes(filter.split(" ")[0].toLowerCase());
-      const matchLoc = locationFilter === "All" || role.location.toLowerCase().includes(locationFilter.toLowerCase());
+        role.job_type?.toLowerCase() === filter.toLowerCase();
+      const matchLoc =
+        locationFilter === "All" ||
+        role.location?.toLowerCase().includes(locationFilter.toLowerCase());
       return matchCat && matchLoc;
     });
   }, [roles, filter, locationFilter]);
 
   return (
     <div className="min-h-screen bg-[#050507] text-slate-300 selection:bg-brand-500/25 selection:text-white">
-      {/* Top Banner (Image 2 style) */}
+      {/* Top Banner */}
       <div className="border-b border-white/5 bg-[#0a0a0e] px-4 py-2 text-center text-[12px] sm:text-[13px] text-[#a3a9b8]">
         <div className="mx-auto flex max-w-[1360px] items-center justify-center gap-2">
-          <span>🇮🇳 Special placement drive 2026–27 · 94% eligible candidates placed with verified offer letters</span>
+          <span>
+            Campus placement drive 2026–27 · {stats.students_placed} students placed across{" "}
+            {stats.live_roles} open campus roles
+          </span>
           <span className="hidden sm:inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-white">
-            SEPM2026
+            2026–27
           </span>
         </div>
       </div>
@@ -142,11 +164,13 @@ export default function Landing() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <div className="hidden lg:flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[12px] text-[#a3a9b8]">
+            <a
+              href="#roles"
+              className="hidden lg:flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[12px] text-[#a3a9b8] transition hover:border-white/20 hover:text-white"
+            >
               <Search size={13} />
-              <span>Search...</span>
-              <kbd className="font-mono text-[10px] text-[#7a8296]">⌘K</kbd>
-            </div>
+              <span>Browse roles</span>
+            </a>
             <Link
               to="/login"
               className="text-[14px] font-medium text-white/80 transition-colors hover:text-white px-2 py-1"
@@ -155,7 +179,7 @@ export default function Landing() {
             </Link>
             <Link
               to="/register"
-              className="inline-flex h-9 items-center justify-center rounded-full bg-white px-5 text-[13.5px] font-semibold text-[#050507] transition hover:bg-slate-200 active:scale-[0.98]"
+              className="inline-flex h-9 items-center justify-center rounded-full bg-white px-5 text-[13.5px] font-semibold text-[#050507] transition hover:bg-white/90 active:scale-[0.98]"
             >
               Get started
             </Link>
@@ -201,7 +225,7 @@ export default function Landing() {
               variants={fadeUp}
               className="mt-6 max-w-lg text-[16px] leading-relaxed text-[#d4d4d8] sm:text-[18px]"
             >
-              8.4 LPA average across 34 recruiting partners. Deterministic eligibility with 100% verified offer records.
+              {stats.live_roles} open campus opportunities and {stats.offers_signed} offers signed. Deterministic eligibility with 100% verified offer records.
             </motion.p>
 
             <motion.div
@@ -210,7 +234,7 @@ export default function Landing() {
             >
               <Link
                 to="/register"
-                className="inline-flex h-12 items-center justify-center rounded-full bg-white px-7 text-[15px] font-semibold text-[#050507] transition hover:bg-slate-200 active:scale-[0.98]"
+                className="inline-flex h-12 items-center justify-center rounded-full bg-white px-7 text-[15px] font-semibold text-[#050507] transition hover:bg-white/90 active:scale-[0.98]"
               >
                 Get started
               </Link>
@@ -263,27 +287,27 @@ export default function Landing() {
               Build the teams campus recruiters dream of.
             </h2>
             <p className="mt-3 text-[15px] sm:text-[16px] text-[#a3a9b8]">
-              Thirteen roles across software, systems and product. Every salary range is the real one.
+              {roles.length} live {roles.length === 1 ? "role" : "roles"} across engineering, product, and systems. Transparent packages and clear eligibility criteria.
             </p>
           </div>
 
-          {/* Filter Pills & Location Dropdown (Image 2 style) */}
+          {/* Filter Pills & Location Dropdown */}
           <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               {filters.map((category) => {
-                const active = filter === category || (filter === "All" && category.startsWith("All"));
+                const active = filter === category.key;
                 return (
                   <button
-                    key={category}
+                    key={category.key}
                     type="button"
-                    onClick={() => setFilter(category)}
+                    onClick={() => setFilter(category.key)}
                     className={`rounded-full px-4 py-2 text-[12.5px] font-medium transition ${
                       active
                         ? "bg-[#222226] text-white ring-1 ring-white/20"
                         : "bg-[#121214] text-[#a3a9b8] hover:bg-[#1a1a1e] hover:text-white"
                     }`}
                   >
-                    {category}
+                    {category.label}
                   </button>
                 );
               })}
@@ -296,10 +320,11 @@ export default function Landing() {
                 className="rounded-full border border-white/10 bg-[#121214] px-4 py-2 text-[12.5px] font-medium text-[#d4d4d8] outline-none hover:border-white/20"
               >
                 <option value="All">All locations</option>
-                <option value="Bengaluru">Bengaluru</option>
-                <option value="Hyderabad">Hyderabad</option>
-                <option value="Mumbai">Mumbai</option>
-                <option value="Remote">Remote</option>
+                {locations.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -370,12 +395,13 @@ export default function Landing() {
                         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/5 pt-5">
                           <Link
                             to="/register"
-                            className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-[13.5px] font-semibold text-[#050507] transition hover:bg-slate-200 active:scale-[0.98]"
+                            className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-[13.5px] font-semibold text-[#050507] transition hover:bg-white/90 active:scale-[0.98]"
                           >
                             Apply for this role <ArrowRight size={14} />
                           </Link>
                           <span className="text-[12px] text-[#a3a9b8]">
-                            Posted Nov 3, 2026 · Closes {role.deadline} · {role.openings} openings
+                            {role.posted_at ? `Posted ${formatDate(role.posted_at)} · ` : ""}
+                            Closes {formatDate(role.deadline)} · {role.openings} openings
                           </span>
                         </div>
                       </motion.div>

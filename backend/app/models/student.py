@@ -40,8 +40,12 @@ class Student(db.Model):
     # -- helpers ----------------------------------------------------------
     @property
     def placement(self):
-        """Most recent placement offer for this student, if any."""
-        return self.placements.order_by(db.desc("offer_date"), db.desc("id")).first()
+        """Most recent published placement offer for this student, if any."""
+        return (
+            self.placements.filter_by(is_published=True)
+            .order_by(db.desc("offer_date"), db.desc("id"))
+            .first()
+        )
 
     @property
     def is_placed(self) -> bool:

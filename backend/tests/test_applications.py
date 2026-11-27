@@ -182,3 +182,20 @@ def test_admin_can_delete_any_application(
 def test_application_not_found(client, student_headers):
     response = client.get("/api/applications/9999", headers=student_headers)
     assert response.status_code == 404
+
+
+def test_list_applications_combined_department_and_search_filters(
+    client, student_headers, admin_headers, job_id
+):
+    client.post("/api/applications", json={"job_id": job_id}, headers=student_headers)
+    response = client.get(
+        "/api/applications?department=Computer+Science&q=Asha",
+        headers=admin_headers,
+    )
+    assert response.status_code == 200
+    assert response.get_json()["meta"]["total"] == 1
+
+
+def test_list_applications_invalid_job_id_rejected(client, admin_headers):
+    response = client.get("/api/applications?job_id=not-an-id", headers=admin_headers)
+    assert response.status_code == 422

@@ -163,3 +163,37 @@ def test_full_placement_workflow(app, client):
     delete = client.delete(f"/api/placements/{placement['id']}", headers=admin_headers)
     assert delete.status_code == 200
     assert client.get("/api/placements", headers=student_headers).get_json()["meta"]["total"] == 0
+
+    # 12. Unpublished draft placements stay hidden from metrics, reports, and student status.
+    draft = client.post(
+        "/api/placements",
+        json={
+            "student_id": student_id,
+            "job_id": job_id,
+            "role_title": "Graduate Software Engineer",
+            "package_lpa": 20.0,
+            "is_published": False,
+        },
+        headers=admin_headers,
+    )
+    assert draft.status_code == 201
+    draft_id = draft.get_json()["data"]["id"]
+
+    draft_admin = client.get("/api/analytics/admin", headers=admin_headers).get_json()["data"]
+    assert draft_admin["stats"]["placed_students"] == 0
+    assert draft_admin["top_recruiters"] == []
+    draft_reports = client.get("/api/analytics/reports", headers=admin_headers).get_json()["data"]
+    assert draft_reports["summary"]["total_offers"] == 0
+    student_rec = client.get(f"/api/students/{student_id}", headers=admin_headers).get_json()["data"]
+    assert student_rec["is_placed"] is False
+
+    # Publishing exposes the record across analytics and student status.
+    publish = client.put(
+        f"/api/placements/{draft_id}",
+        json={"is_published": True},
+        headers=admin_headers,
+    )
+    assert publish.status_code == 200
+    pub_admin = client.get("/api/analytics/admin", headers=admin_headers).get_json()["data"]
+    assert pub_admin["stats"]["placed_students"] == 1
+    assert len(pub_admin["top_recruiters"]) == 1

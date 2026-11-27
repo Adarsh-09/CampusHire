@@ -103,7 +103,9 @@ def list_students():
         except ValueError:
             raise ApiError("graduation_year must be an integer.", 422, "validation_error")
     if request.args.get("placed") in ("true", "false"):
-        placed_ids = select(PlacementResult.student_id)
+        placed_ids = select(PlacementResult.student_id).where(
+            PlacementResult.is_published.is_(True)
+        )
         if request.args["placed"] == "true":
             query = query.filter(Student.id.in_(placed_ids))
         else:
@@ -117,7 +119,8 @@ def list_students():
     job = None
     job_id = request.args.get("job_id")
     if job_id:
-        job = db.session.get(JobOpportunity, job_id)
+        parsed_job_id = integer(request.args, "job_id", required=True, minimum=1)
+        job = db.session.get(JobOpportunity, parsed_job_id)
         if job is None:
             raise ApiError("Job not found.", 404, "not_found")
 

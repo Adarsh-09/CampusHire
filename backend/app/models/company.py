@@ -58,7 +58,7 @@ class Company(db.Model):
         if include_stats:
             data["job_count"] = self.jobs.count()
             data["open_job_count"] = self.jobs.filter_by(status="Open").count()
-            data["placement_count"] = self.placements.count()
+            data["placement_count"] = self.placements.filter_by(is_published=True).count()
         return data
 
     def __repr__(self) -> str:  # pragma: no cover

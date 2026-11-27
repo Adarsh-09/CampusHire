@@ -133,7 +133,7 @@ export default function Reports() {
               <div className="h-[300px] px-2 pb-4 pt-6">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={bands} margin={{ top: 8, right: 20, left: 0, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="4 4" stroke="#eef2f7" vertical={false} />
+                    <CartesianGrid strokeDasharray="4 4" stroke="rgba(255,255,255,0.08)" vertical={false} />
                     <XAxis
                       dataKey="band"
                       tickLine={false}

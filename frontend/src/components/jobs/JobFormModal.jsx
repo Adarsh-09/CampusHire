@@ -252,14 +252,14 @@ export default function JobFormModal({ open, onClose, job, companies = [], meta,
           </div>
         </section>
 
-        <section className="rounded-2xl border border-brand-100 bg-brand-50/40 p-4">
+        <section className="rounded-2xl border border-brand-500/25 bg-brand-500/10 p-4">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-[11px] font-bold text-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-500 text-[11px] font-bold text-[#07080d]">
               1
             </span>
             <div>
               <h3 className="text-[13px] font-bold text-slate-900">Eligibility criteria</h3>
-              <p className="text-[11.5px] text-slate-500">
+              <p className="text-[11.5px] text-slate-400">
                 Students are evaluated automatically and see exact reasons when they don't qualify.
               </p>
             </div>
@@ -310,8 +310,8 @@ export default function JobFormModal({ open, onClose, job, companies = [], meta,
                       onClick={() => toggleBranch(branch)}
                       className={`rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${
                         active
-                          ? "border-brand-600 bg-brand-600 text-white"
-                          : "border-slate-200 bg-slate-100 text-slate-500 hover:border-brand-300 hover:text-brand-600"
+                          ? "border-brand-500 bg-brand-500 text-[#07080d]"
+                          : "border-white/10 bg-[#1a1e28] text-slate-400 hover:border-brand-500/40 hover:text-brand-300"
                       }`}
                     >
                       {branch}

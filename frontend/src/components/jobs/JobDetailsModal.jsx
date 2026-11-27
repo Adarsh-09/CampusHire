@@ -255,7 +255,7 @@ export default function JobDetailsModal({ jobId, onClose, role, onChanged }) {
             >
               <h3
                 className={`flex items-center gap-1.5 text-[12px] font-bold ${
-                  studentEligibility.eligible ? "text-emerald-800" : "text-rose-800"
+                  studentEligibility.eligible ? "text-emerald-300" : "text-rose-300"
                 }`}
               >
                 {studentEligibility.eligible ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
@@ -291,7 +291,7 @@ export default function JobDetailsModal({ jobId, onClose, role, onChanged }) {
           )}
 
           {showNote && role === "student" && (
-            <div className="rounded-xl border border-brand-200 bg-brand-50/40 p-4">
+            <div className="rounded-xl border border-brand-500/30 bg-brand-500/10 p-4">
               <Textarea
                 id="cover_note"
                 label="Why are you a good fit? (optional)"

@@ -17,7 +17,7 @@ const TONES = {
   info: {
     icon: Info,
     bar: "bg-brand-500",
-    iconClass: "text-brand-600 bg-brand-50",
+    iconClass: "text-brand-300 bg-brand-500/15",
   },
 };
 
@@ -62,7 +62,7 @@ export function ToastProvider({ children }) {
               </div>
               <button
                 onClick={() => dismiss(id)}
-                className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-md p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
                 aria-label="Dismiss notification"
               >
                 <X size={14} />

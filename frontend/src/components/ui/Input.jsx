@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 
 const BASE =
-  "w-full rounded-lg border bg-[#11141c] px-3.5 text-sm text-slate-200 transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full rounded-lg border bg-[#11141c] px-3.5 text-sm text-slate-900 transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 disabled:cursor-not-allowed disabled:opacity-50";
 const NORMAL = "border-white/10 hover:border-white/20 focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30";
 const INVALID = "border-rose-500/60 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/30";
 
@@ -42,7 +42,7 @@ export function Input({ label, error, hint, icon: Icon, id, required, className 
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? `${id}-help-text` : undefined}
-          className={`${BASE} ${error ? INVALID : NORMAL} h-9.5 ${Icon ? "pl-9" : ""} ${className}`}
+          className={`${BASE} ${error ? INVALID : NORMAL} h-10 ${Icon ? "pl-9" : ""} ${className}`}
           {...props}
         />
       </div>
@@ -69,7 +69,7 @@ export function Select({
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? `${id}-help-text` : undefined}
-          className={`${BASE} ${error ? INVALID : NORMAL} h-9.5 appearance-none pr-9`}
+          className={`${BASE} ${error ? INVALID : NORMAL} h-10 appearance-none pr-9`}
           {...props}
         >
           {placeholder && <option value="" className="bg-[#11141c] text-slate-400">{placeholder}</option>}
@@ -78,7 +78,7 @@ export function Select({
               const value = typeof option === "string" ? option : option.value;
               const label = typeof option === "string" ? option : option.label;
               return (
-                <option key={value} value={value} className="bg-[#11141c] text-slate-200">
+                <option key={value} value={value} className="bg-[#11141c] text-slate-900">
                   {label}
                 </option>
               );
@@ -101,7 +101,7 @@ export function Textarea({ label, error, hint, id, required, className = "", row
         rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || hint ? `${id}-help-text` : undefined}
-        className={`w-full rounded-lg border bg-[#11141c] px-3.5 py-2.5 text-sm text-slate-200 transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 resize-none ${error ? INVALID : NORMAL}`}
+        className={`w-full rounded-lg border bg-[#11141c] px-3.5 py-2.5 text-sm text-slate-900 transition-[border-color,box-shadow] duration-150 placeholder:text-slate-500 resize-none ${error ? INVALID : NORMAL}`}
         {...props}
       />
     </Field>

@@ -175,7 +175,7 @@ export default function ApplicationDetailModal({
         )}
 
         {manager ? (
-          <div className="rounded-xl border border-brand-100 bg-brand-50/40 p-4">
+          <div className="rounded-xl border border-brand-500/25 bg-brand-500/10 p-4">
             <p className="text-[12px] font-bold text-slate-800">Update recruitment progress</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Select
@@ -209,7 +209,7 @@ export default function ApplicationDetailModal({
               <p className="text-[11px] font-bold text-amber-300">
                 Recruiter feedback
               </p>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-amber-800">
+              <p className="mt-1.5 text-[12.5px] leading-relaxed text-amber-200">
                 {application.recruiter_note}
               </p>
             </div>

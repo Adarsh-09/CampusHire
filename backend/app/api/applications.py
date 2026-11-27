@@ -103,21 +103,24 @@ def list_applications():
             raise ApiError("Invalid application status filter.", 422, "validation_error")
         query = query.filter(Application.status == status)
     if request.args.get("job_id"):
-        query = query.filter(Application.job_id == request.args["job_id"])
+        job_id = integer(request.args, "job_id", required=True, minimum=1)
+        query = query.filter(Application.job_id == job_id)
     if request.args.get("company_id") and user.role == "admin":
-        query = query.filter(JobOpportunity.company_id == request.args["company_id"])
-    if request.args.get("department"):
-        query = query.join(Student).filter(Student.department == request.args["department"])
+        company_id = integer(request.args, "company_id", required=True, minimum=1)
+        query = query.filter(JobOpportunity.company_id == company_id)
 
+    department = request.args.get("department")
     search = request.args.get("q", "").strip()
+    if department or (search and user.role != "student"):
+        query = query.join(Student, Application.student_id == Student.id)
+    if department:
+        query = query.filter(Student.department == department)
     if search and user.role != "student":
         from ..models import User
 
         like = f"%{search}%"
-        query = (
-            query.join(Student, Application.student_id == Student.id)
-            .join(User, Student.user_id == User.id)
-            .filter(or_(User.full_name.ilike(like), User.email.ilike(like)))
+        query = query.join(User, Student.user_id == User.id).filter(
+            or_(User.full_name.ilike(like), User.email.ilike(like))
         )
 
     total = query.count()

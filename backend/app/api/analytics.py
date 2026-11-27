@@ -11,7 +11,7 @@ from ..extensions import db
 from ..models import Application, Company, JobOpportunity, PlacementResult, Student, User
 from ..services.eligibility import evaluate
 from ..utils.auth import current_user, role_required
-from ..utils.responses import success
+from ..utils.responses import ApiError, success
 from ..utils.time import utcnow
 
 bp = Blueprint("analytics", __name__, url_prefix="/api/analytics")
@@ -28,7 +28,7 @@ def _placed_student_ids():
 
 
 def _placement_metrics():
-    rows = PlacementResult.query.all()
+    rows = PlacementResult.query.filter(PlacementResult.is_published.is_(True)).all()
     packages = [float(row.package_lpa) for row in rows]
     placed = {row.student_id for row in rows}
     total_students = Student.query.count()
@@ -45,7 +45,7 @@ def _placement_metrics():
 
 def _monthly_placements(months=8):
     """Month-by-month offers for charting, computed portably in Python."""
-    today = date.today()
+    today = utcnow().date()
     buckets = []
     year, month = today.year, today.month
     for _ in range(months):
@@ -57,7 +57,7 @@ def _monthly_placements(months=8):
     buckets.reverse()
 
     counts = Counter()
-    for placement in PlacementResult.query.all():
+    for placement in PlacementResult.query.filter(PlacementResult.is_published.is_(True)).all():
         counts[(placement.offer_date.year, placement.offer_date.month)] += 1
 
     labels = []
@@ -115,6 +115,7 @@ def admin_overview():
             func.max(PlacementResult.package_lpa).label("top_package"),
         )
         .join(PlacementResult, PlacementResult.company_id == Company.id)
+        .filter(PlacementResult.is_published.is_(True))
         .group_by(Company.id, Company.name, Company.industry)
         .order_by(func.count(PlacementResult.id).desc())
         .limit(6)
@@ -240,7 +241,7 @@ def company_overview():
         Application.query.filter(Application.job_id.in_(job_ids)).all() if job_ids else []
     )
     by_status = Counter(application.status for application in applications)
-    placements = company.placements.all()
+    placements = company.placements.filter_by(is_published=True).all()
 
     return success(
         {
@@ -278,9 +279,13 @@ def company_overview():
 def reports():
     """Detailed report data for CSV export and the analytics page."""
     academic_year = request.args.get("year")
-    query = PlacementResult.query
+    query = PlacementResult.query.filter(PlacementResult.is_published.is_(True))
     if academic_year:
-        query = query.filter(extract("year", PlacementResult.offer_date) == int(academic_year))
+        try:
+            year_int = int(academic_year)
+        except ValueError:
+            raise ApiError("year must be an integer.", 422, "validation_error")
+        query = query.filter(extract("year", PlacementResult.offer_date) == year_int)
     placements = query.all()
 
     packages = [float(placement.package_lpa) for placement in placements]

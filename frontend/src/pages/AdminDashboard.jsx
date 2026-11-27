@@ -66,11 +66,14 @@ export default function AdminDashboard() {
     );
   }
   if (error) return <ErrorState error={error} onRetry={refetch} />;
+  if (!data?.stats) return <ErrorState error={{ message: "Dashboard data is unavailable." }} onRetry={refetch} />;
 
   const stats = data.stats;
   const statusData = (data.applications_by_status || []).filter((item) => item.count > 0);
   const totalApplications = statusData.reduce((total, item) => total + item.count, 0);
   const maxDepartment = Math.max(...(data.department_placements || []).map((d) => d.total), 1);
+  const topRecruiters = data.top_recruiters || [];
+  const recentApplications = data.recent_applications || [];
 
   return (
     <div className="space-y-6">
@@ -98,7 +101,7 @@ export default function AdminDashboard() {
         <StatCard
           label="Students placed"
           value={`${stats.placed_students}/${stats.total_students}`}
-          helper={`${stats.placement_rate}% of eligible students have an offer`}
+          helper={`${stats.placement_rate}% of registered students have an offer`}
           icon={Trophy}
           footer={
             <div className="mt-3">
@@ -146,14 +149,14 @@ export default function AdminDashboard() {
           </div>
           <div className="h-[260px] w-full px-2 pb-4 pt-4">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data.monthly_placements} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+              <AreaChart data={data.monthly_placements || []} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="offers" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor={CHART_COLORS.blue} stopOpacity={0.25} />
                     <stop offset="100%" stopColor={CHART_COLORS.blue} stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="4 4" stroke="#eef2f7" vertical={false} />
+                <CartesianGrid strokeDasharray="4 4" stroke="rgba(255,255,255,0.08)" vertical={false} />
                 <XAxis
                   dataKey="label"
                   tickLine={false}
@@ -293,31 +296,35 @@ export default function AdminDashboard() {
             />
           </div>
           <div className="mt-3 divide-y divide-slate-100">
-            {data.top_recruiters.map((company, index) => (
-              <div key={company.id} className="flex items-center gap-3 px-5 py-3">
-                <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${
-                    index === 0
-                      ? "bg-amber-100 text-amber-300"
+            {topRecruiters.map((company, index) => {
+              const companyName = company.name || company.company || "Recruiting Partner";
+              const industry = company.industry || "Campus Partner";
+              const offersCount = company.offers ?? company.hires ?? 0;
+              return (
+                <div key={company.id || index} className="flex items-center gap-3 px-5 py-3">
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${index === 0
+                      ? "border border-amber-500/30 bg-amber-500/15 text-amber-300"
                       : "bg-slate-100 text-slate-500"
-                  }`}
-                >
-                  {index + 1}
-                </span>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-navy-700">
-                  <Building2 size={16} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12.5px] font-semibold text-slate-800">{company.name}</p>
-                  <p className="truncate text-[11px] text-slate-500">{company.industry}</p>
+                      }`}
+                  >
+                    {index + 1}
+                  </span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-navy-700">
+                    <Building2 size={16} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[12.5px] font-semibold text-slate-800">{companyName}</p>
+                    <p className="truncate text-[11px] text-slate-500">{industry}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[12.5px] font-semibold text-slate-800">{offersCount} offers</p>
+                    <p className="text-[10.5px] text-slate-500">{formatPackage(company.avg_package)} avg</p>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-[12.5px] font-semibold text-slate-800">{company.offers} offers</p>
-                  <p className="text-[10.5px] text-slate-500">{formatPackage(company.avg_package)} avg</p>
-                </div>
-              </div>
-            ))}
-            {data.top_recruiters.length === 0 && (
+              );
+            })}
+            {topRecruiters.length === 0 && (
               <EmptyState title="No offers recorded" description="Publish placement results to see recruiter rankings." />
             )}
           </div>
@@ -348,31 +355,51 @@ export default function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {data.recent_applications.map((application) => (
-                  <tr key={application.id} className="transition hover:bg-slate-50/70">
-                    <Td>
-                      <div className="flex items-center gap-2.5">
-                        <Avatar name={application.student?.name} size="xs" />
-                        <div>
-                          <p className="text-[12.5px] font-semibold text-slate-800">
-                            {application.student?.name}
-                          </p>
-                          <p className="text-[11px] text-slate-500">
-                            {application.student?.department} · {application.student?.enrollment_no}
-                          </p>
+                {recentApplications.map((application) => {
+                  const studentName =
+                    application.student?.name || application.student_name || "Applicant";
+                  const department =
+                    application.student?.department || application.department || "";
+                  const enrollment =
+                    application.student?.enrollment_no || application.enrollment_no || "";
+                  const studentSubtext = [department, enrollment].filter(Boolean).join(" · ");
+                  const jobTitle =
+                    application.job?.title || application.role_title || "Campus Role";
+                  const companyName =
+                    (typeof application.company === "object"
+                      ? application.company?.name
+                      : application.company) || "";
+
+                  return (
+                    <tr key={application.id} className="transition hover:bg-slate-50/70">
+                      <Td>
+                        <div className="flex items-center gap-2.5">
+                          <Avatar name={studentName} size="xs" />
+                          <div>
+                            <p className="text-[12.5px] font-semibold text-slate-800">
+                              {studentName}
+                            </p>
+                            {studentSubtext && (
+                              <p className="text-[11px] text-slate-500">
+                                {studentSubtext}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </Td>
-                    <Td>
-                      <p className="text-[12.5px] font-medium text-slate-800">{application.job?.title}</p>
-                      <p className="text-[11px] text-slate-500">{application.company?.name}</p>
-                    </Td>
-                    <Td className="text-[12px]">{formatDate(application.applied_at)}</Td>
-                    <Td>
-                      <StatusBadge status={application.status} />
-                    </Td>
-                  </tr>
-                ))}
+                      </Td>
+                      <Td>
+                        <p className="text-[12.5px] font-medium text-slate-800">{jobTitle}</p>
+                        {companyName && (
+                          <p className="text-[11px] text-slate-500">{companyName}</p>
+                        )}
+                      </Td>
+                      <Td className="text-[12px]">{formatDate(application.applied_at || application.applied_date)}</Td>
+                      <Td>
+                        <StatusBadge status={application.status} />
+                      </Td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </TableWrap>
           </div>
