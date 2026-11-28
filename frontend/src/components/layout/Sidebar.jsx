@@ -5,6 +5,7 @@ import {
   Building2,
   ChevronRight,
   ClipboardList,
+  FileText,
   GraduationCap,
   LayoutDashboard,
   ShieldCheck,
@@ -32,6 +33,7 @@ const NAV = {
     { to: "/eligibility", label: "Eligibility Check", icon: ShieldCheck },
     { to: "/applications", label: "My Applications", icon: ClipboardList },
     { to: "/placements", label: "Placement Results", icon: Trophy },
+    { to: "/resume", label: "Resume", icon: FileText },
   ],
   company: [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },

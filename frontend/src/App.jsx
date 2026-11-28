@@ -16,6 +16,7 @@ import Eligibility from "./pages/Eligibility";
 import Applications from "./pages/Applications";
 import Placements from "./pages/Placements";
 import Reports from "./pages/Reports";
+import Resume from "./pages/Resume";
 import Profile from "./pages/Profile";
 import Unauthorized from "./pages/Unauthorized";
 import NotFound from "./pages/NotFound";
@@ -92,6 +93,14 @@ export default function App() {
             element={
               <ProtectedRoute roles={["admin"]}>
                 <Reports />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/resume"
+            element={
+              <ProtectedRoute roles={["student"]}>
+                <Resume />
               </ProtectedRoute>
             }
           />

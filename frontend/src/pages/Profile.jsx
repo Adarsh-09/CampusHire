@@ -1,24 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BadgeCheck,
-  CheckCircle2,
-  Download,
-  FileText,
   GraduationCap,
   KeyRound,
   Linkedin,
   Mail,
   Phone,
   Save,
-  UploadCloud,
   UserRound,
 } from "lucide-react";
 import api, { getErrorMessage } from "../lib/api";
 import useApi from "../lib/useApi";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
-import { downloadFile } from "../lib/download";
-import { formatDate } from "../lib/format";
 import {
   Avatar,
   Badge,
@@ -53,8 +47,7 @@ export default function Profile() {
           <div className="xl:col-span-8">
             <StudentProfileForm student={student} onSaved={refetch} onRefreshUser={refreshUser} />
           </div>
-          <div className="space-y-5 xl:col-span-4">
-            <ResumeCard student={student} onUploaded={refetch} />
+          <div className="xl:col-span-4">
             <SecurityCard />
           </div>
         </div>
@@ -300,130 +293,6 @@ function StudentProfileForm({ student, onSaved, onRefreshUser }) {
           </Button>
         </div>
       </form>
-    </Card>
-  );
-}
-
-function ResumeCard({ student, onUploaded }) {
-  const { toast } = useToast();
-  const inputRef = useRef(null);
-  const [uploading, setUploading] = useState(false);
-  const [downloading, setDownloading] = useState(false);
-
-  const handleUpload = async (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast({ type: "error", title: "File too large", message: "Resume must be 5 MB or smaller." });
-      return;
-    }
-    setUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append("resume", file);
-      await api.post("/students/me/resume", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      toast({ title: "Resume uploaded", message: `${file.name} is now visible to recruiters.` });
-      onUploaded?.();
-    } catch (err) {
-      toast({ type: "error", title: "Upload failed", message: getErrorMessage(err) });
-    } finally {
-      setUploading(false);
-      if (inputRef.current) inputRef.current.value = "";
-    }
-  };
-
-  const handleDownload = async () => {
-    setDownloading(true);
-    try {
-      await downloadFile(
-        `/students/${student.id}/resume`,
-        student.resume_filename || "resume.pdf"
-      );
-    } catch (err) {
-      toast({ type: "error", title: "Download failed", message: getErrorMessage(err) });
-    } finally {
-      setDownloading(false);
-    }
-  };
-
-  return (
-    <Card>
-      <CardHeader title="Resume" description="PDF, DOC or DOCX up to 5 MB" />
-      {student.has_resume ? (
-        <div className="mt-4 rounded-xl border border-slate-200 p-3.5">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-500/15 text-rose-300">
-              <FileText size={17} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[12.5px] font-semibold text-slate-800">
-                {student.resume_filename}
-              </p>
-              <p className="text-[10.5px] text-slate-500">
-                Uploaded {formatDate(student.resume_uploaded_at)}
-              </p>
-            </div>
-          </div>
-          <div className="mt-3 flex gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              icon={Download}
-              loading={downloading}
-              onClick={handleDownload}
-              className="flex-1"
-            >
-              Download
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              icon={UploadCloud}
-              loading={uploading}
-              onClick={() => inputRef.current?.click()}
-              className="flex-1"
-            >
-              Replace
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <button
-          onClick={() => inputRef.current?.click()}
-          disabled={uploading}
-          className="mt-4 flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-white/10 bg-[#0b0d14] px-4 py-8 text-center transition hover:border-brand-500/40 hover:bg-brand-500/10"
-        >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-brand-600 shadow-sm">
-            <UploadCloud size={20} />
-          </span>
-          <span className="text-[12.5px] font-semibold text-slate-800">
-            {uploading ? "Uploading…" : "Upload your resume"}
-          </span>
-          <span className="text-[11px] leading-snug text-slate-500">
-            Required for roles that mandate a resume.
-          </span>
-        </button>
-      )}
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".pdf,.doc,.docx"
-        className="hidden"
-        onChange={handleUpload}
-      />
-      <div className="mt-3 space-y-1.5">
-        {[
-          "One-page resume recommended",
-          "Include projects, internships and skills",
-          "Recruiters see the file when you apply",
-        ].map((tip) => (
-          <p key={tip} className="flex items-center gap-1.5 text-[11px] text-slate-500">
-            <CheckCircle2 size={12} className="text-emerald-500" /> {tip}
-          </p>
-        ))}
-      </div>
     </Card>
   );
 }

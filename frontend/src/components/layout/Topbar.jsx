@@ -14,6 +14,7 @@ const TITLES = {
   "/applications": "Applications",
   "/placements": "Placement Results",
   "/reports": "Reports & Analytics",
+  "/resume": "Resume",
   "/profile": "My Profile",
 };
 
