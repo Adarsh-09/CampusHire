@@ -111,3 +111,37 @@ def test_student_cannot_view_other_students_resume(client, student_headers, othe
         f"/api/students/{profile['id']}/resume", headers=student_headers
     )
     assert response.status_code == 403
+
+
+def test_company_can_download_applicant_resume_only(
+    client, student_headers, other_student_token, company_headers, job_id, resume_file
+):
+    import io
+
+    client.post(
+        "/api/students/me/resume",
+        data={"resume": resume_file},
+        content_type="multipart/form-data",
+        headers=student_headers,
+    )
+    client.post("/api/applications", json={"job_id": job_id}, headers=student_headers)
+
+    applicant = client.get("/api/students/me", headers=student_headers).get_json()["data"]
+    ok_res = client.get(
+        f"/api/students/{applicant['id']}/resume", headers=company_headers
+    )
+    assert ok_res.status_code == 200
+    assert ok_res.data.startswith(b"%PDF")
+
+    other_headers = auth(other_student_token)
+    client.post(
+        "/api/students/me/resume",
+        data={"resume": (io.BytesIO(b"%PDF-1.4 other"), "other.pdf")},
+        content_type="multipart/form-data",
+        headers=other_headers,
+    )
+    non_applicant = client.get("/api/students/me", headers=other_headers).get_json()["data"]
+    denied_res = client.get(
+        f"/api/students/{non_applicant['id']}/resume", headers=company_headers
+    )
+    assert denied_res.status_code == 403

@@ -151,3 +151,167 @@ def test_resume_upload_requires_student_role(client, company_headers):
         headers=company_headers,
     )
     assert response.status_code == 403
+
+
+def test_admin_filters_students_by_search_branch_batch_and_placed(
+    client, app, admin_headers, company_headers, job_id
+):
+    from datetime import date
+    from app.extensions import db
+    from app.models import Company, PlacementResult, Student
+
+    s1 = client.post(
+        "/api/students",
+        json={
+            "full_name": "Kiran Patel",
+            "email": "kiran@example.com",
+            "enrollment_no": "CS22B101",
+            "department": "Computer Science",
+            "cgpa": 8.8,
+            "backlogs": 0,
+            "graduation_year": 2026,
+        },
+        headers=admin_headers,
+    ).get_json()["data"]
+    s2 = client.post(
+        "/api/students",
+        json={
+            "full_name": "Meera Nair",
+            "email": "meera@example.com",
+            "enrollment_no": "IT22B202",
+            "department": "Information Technology",
+            "cgpa": 7.6,
+            "backlogs": 0,
+            "graduation_year": 2027,
+        },
+        headers=admin_headers,
+    ).get_json()["data"]
+
+    with app.app_context():
+        company = Company.query.first()
+        db.session.add(
+            PlacementResult(
+                student_id=s1["id"],
+                company_id=company.id,
+                job_id=job_id,
+                role_title="Software Engineer",
+                package_lpa=14.0,
+                offer_date=date(2026, 11, 10),
+                is_published=True,
+            )
+        )
+        db.session.commit()
+
+    # Search by enrollment number and email
+    res_q = client.get("/api/students?q=CS22B101", headers=admin_headers)
+    assert res_q.status_code == 200
+    assert [row["id"] for row in res_q.get_json()["data"]] == [s1["id"]]
+
+    # Filter using branch alias + graduation_year
+    res_branch = client.get(
+        "/api/students?branch=Information%20Technology&graduation_year=2027",
+        headers=admin_headers,
+    )
+    assert res_branch.status_code == 200
+    assert [row["id"] for row in res_branch.get_json()["data"]] == [s2["id"]]
+
+    # Filter by placement status and include job eligibility
+    res_placed = client.get(
+        f"/api/students?placed=true&job_id={job_id}", headers=admin_headers
+    )
+    assert res_placed.status_code == 200
+    placed_rows = res_placed.get_json()["data"]
+    assert [row["id"] for row in placed_rows] == [s1["id"]]
+    assert placed_rows[0]["eligibility"]["eligible"] is True
+
+    res_unplaced = client.get("/api/students?placed=false", headers=admin_headers)
+    assert res_unplaced.status_code == 200
+    assert [row["id"] for row in res_unplaced.get_json()["data"]] == [s2["id"]]
+
+    # Invalid placed value is rejected
+    bad_placed = client.get("/api/students?placed=maybe", headers=admin_headers)
+    assert bad_placed.status_code == 422
+
+
+def test_admin_updates_student(client, admin_headers):
+    created = client.post(
+        "/api/students",
+        json={
+            "full_name": "Riya Verma",
+            "email": "riya@example.com",
+            "enrollment_no": "CS22B301",
+            "department": "Computer Science",
+            "cgpa": 7.5,
+            "backlogs": 1,
+            "graduation_year": 2026,
+            "skills": ["Python"],
+        },
+        headers=admin_headers,
+    ).get_json()["data"]
+
+    res = client.put(
+        f"/api/students/{created['id']}",
+        json={
+            "full_name": "Riya V.",
+            "department": "Information Technology",
+            "cgpa": 8.4,
+            "backlogs": 0,
+            "skills": ["Python", "SQL"],
+            "phone": "+91 9876500001",
+        },
+        headers=admin_headers,
+    )
+    assert res.status_code == 200
+    updated = res.get_json()["data"]
+    assert updated["name"] == "Riya V."
+    assert updated["department"] == "Information Technology"
+    assert updated["cgpa"] == 8.4
+    assert updated["backlogs"] == 0
+    assert updated["skills"] == ["Python", "SQL"]
+
+    bad_res = client.put(
+        f"/api/students/{created['id']}",
+        json={"department": "Unknown Branch"},
+        headers=admin_headers,
+    )
+    assert bad_res.status_code == 422
+
+    missing_res = client.put(
+        "/api/students/99999",
+        json={"full_name": "Nobody"},
+        headers=admin_headers,
+    )
+    assert missing_res.status_code == 404
+
+
+def test_company_cannot_list_or_modify_students(
+    client, admin_headers, company_headers
+):
+    created = client.post(
+        "/api/students",
+        json={
+            "full_name": "Dev Joshi",
+            "email": "dev@example.com",
+            "enrollment_no": "EC22B401",
+            "department": "Electronics & Communication",
+            "cgpa": 8.0,
+            "graduation_year": 2026,
+        },
+        headers=admin_headers,
+    ).get_json()["data"]
+
+    assert client.get("/api/students", headers=company_headers).status_code == 403
+    assert (
+        client.put(
+            f"/api/students/{created['id']}",
+            json={"cgpa": 9.5},
+            headers=company_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.delete(
+            f"/api/students/{created['id']}", headers=company_headers
+        ).status_code
+        == 403
+    )

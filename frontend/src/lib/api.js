@@ -1,5 +1,5 @@
 import axios from "axios";
-import { resolveMockPayload } from "./mockData";
+import { resolveMockResponse } from "./mockData";
 
 const TOKEN_KEY = "campushire_token";
 
@@ -21,14 +21,21 @@ api.interceptors.request.use((config) => {
 
   // If in 1-Click Demo session, serve mock responses directly with zero network delay
   if (token === "demo-preview-token" && !config.url?.includes("/auth/login")) {
-    const mockData = resolveMockPayload(config.url, config.method);
-    if (mockData !== null) {
-      const meta = Array.isArray(mockData)
-        ? { page: 1, per_page: mockData.length || 10, total: mockData.length, pages: 1 }
-        : undefined;
+    const resolved = resolveMockResponse(config.url, config.method, config.params, config.data);
+    if (resolved !== null && resolved.data !== undefined) {
+      const meta =
+        resolved.meta ??
+        (Array.isArray(resolved.data)
+          ? {
+              page: 1,
+              per_page: resolved.data.length || 10,
+              total: resolved.data.length,
+              pages: 1,
+            }
+          : undefined);
       config.adapter = () =>
         Promise.resolve({
-          data: { success: true, data: mockData, ...(meta ? { meta } : {}) },
+          data: { success: true, data: resolved.data, ...(meta ? { meta } : {}) },
           status: 200,
           statusText: "OK",
           headers: { "content-type": "application/json" },

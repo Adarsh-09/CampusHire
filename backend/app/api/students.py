@@ -33,6 +33,26 @@ def _student_or_404(student_id: int) -> Student:
     return student
 
 
+def _assert_can_view_student(student: Student, user: User, denial_message: str) -> None:
+    """Enforce student-self and company-applicant access boundaries."""
+    if user.role == "student" and student.user_id != user.id:
+        raise ApiError(denial_message, 403, "forbidden")
+    if user.role == "company":
+        # Companies may only access students who applied to one of their jobs.
+        if user.company is None:
+            raise ApiError(denial_message, 403, "forbidden")
+        allowed = (
+            Application.query.join(JobOpportunity)
+            .filter(
+                Application.student_id == student.id,
+                JobOpportunity.company_id == user.company.id,
+            )
+            .first()
+        )
+        if not allowed:
+            raise ApiError(denial_message, 403, "forbidden")
+
+
 def _apply_academic_fields(student: Student, data: dict, *, require_all=False):
     """Validate and assign profile fields. Shared by admin and self-service."""
     if require_all or "department" in data:
@@ -95,18 +115,22 @@ def list_students():
                 Student.enrollment_no.ilike(like),
             )
         )
-    if request.args.get("department"):
-        query = query.filter(Student.department == request.args["department"])
+    department = (request.args.get("department") or request.args.get("branch") or "").strip()
+    if department:
+        query = query.filter(Student.department == department)
     if request.args.get("graduation_year"):
         try:
             query = query.filter(Student.graduation_year == int(request.args["graduation_year"]))
         except ValueError:
             raise ApiError("graduation_year must be an integer.", 422, "validation_error")
-    if request.args.get("placed") in ("true", "false"):
+    placed = request.args.get("placed")
+    if placed is not None and placed != "":
+        if placed not in ("true", "false"):
+            raise ApiError("placed must be 'true' or 'false'.", 422, "validation_error")
         placed_ids = select(PlacementResult.student_id).where(
             PlacementResult.is_published.is_(True)
         )
-        if request.args["placed"] == "true":
+        if placed == "true":
             query = query.filter(Student.id.in_(placed_ids))
         else:
             query = query.filter(~Student.id.in_(placed_ids))
@@ -233,20 +257,10 @@ def create_student():
 def get_student(student_id):
     student = _student_or_404(student_id)
     user = current_user()
-    if user.role == "student" and student.user_id != user.id:
-        raise ApiError("You can only view your own profile.", 403, "forbidden")
-    if user.role == "company":
-        # Companies may only see students who applied to one of their jobs.
-        allowed = (
-            Application.query.join(JobOpportunity)
-            .filter(
-                Application.student_id == student.id,
-                JobOpportunity.company_id == user.company.id,
-            )
-            .first()
-        )
-        if not allowed:
-            raise ApiError("You cannot view this student's profile.", 403, "forbidden")
+    if user.role == "student":
+        _assert_can_view_student(student, user, "You can only view your own profile.")
+    elif user.role == "company":
+        _assert_can_view_student(student, user, "You cannot view this student's profile.")
     data = student.to_dict(include_stats=True)
     data["profile_completion"] = _profile_completion(student)
     return success(data)
@@ -313,19 +327,10 @@ def upload_my_resume():
 def download_resume(student_id):
     student = _student_or_404(student_id)
     user = current_user()
-    if user.role == "student" and student.user_id != user.id:
-        raise ApiError("You can only download your own resume.", 403, "forbidden")
-    if user.role == "company":
-        allowed = (
-            Application.query.join(JobOpportunity)
-            .filter(
-                Application.student_id == student.id,
-                JobOpportunity.company_id == user.company.id,
-            )
-            .first()
-        )
-        if not allowed:
-            raise ApiError("You cannot download this resume.", 403, "forbidden")
+    if user.role == "student":
+        _assert_can_view_student(student, user, "You can only download your own resume.")
+    elif user.role == "company":
+        _assert_can_view_student(student, user, "You cannot download this resume.")
     if not student.resume_path or not os.path.exists(student.resume_path):
         raise ApiError("No resume has been uploaded.", 404, "not_found")
     return send_file(

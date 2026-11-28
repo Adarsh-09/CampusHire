@@ -1075,62 +1075,192 @@ function evaluateMockEligibility(student, job) {
   return { eligible: reasons.length === 0, reasons, checks };
 }
 
-/** Shared mock endpoint resolver used by both demo mode and offline fallback. */
-export function resolveMockPayload(url = "", method = "get") {
+let mockStudentStore = MOCK_STUDENTS.map((student) => ({ ...student }));
+
+function parseMockPayload(rawBody) {
+  if (!rawBody) return {};
+  if (typeof rawBody === "string") {
+    try {
+      return JSON.parse(rawBody);
+    } catch {
+      return {};
+    }
+  }
+  return rawBody;
+}
+
+function handleMockStudents(cleanUrl, method, params = {}, rawBody) {
+  const detailMatch = cleanUrl.match(/\/students\/(\d+)$/);
+  if (method === "get" && detailMatch) {
+    const id = Number(detailMatch[1]);
+    const student = mockStudentStore.find((item) => item.id === id);
+    return student ? { data: student } : { data: null };
+  }
+
+  if (method === "post" && cleanUrl.endsWith("/students")) {
+    const body = parseMockPayload(rawBody);
+    const nextId = mockStudentStore.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+    const created = {
+      id: nextId,
+      name: body.full_name || "New Student",
+      email: body.email || `student${nextId}@student.campushire.edu`,
+      phone: body.phone || null,
+      enrollment_no: body.enrollment_no || `ST26B${String(nextId).padStart(3, "0")}`,
+      department: body.department || "Computer Science",
+      cgpa: Number(body.cgpa ?? 0),
+      backlogs: Number(body.backlogs ?? 0),
+      graduation_year: Number(body.graduation_year ?? 2026),
+      skills: Array.isArray(body.skills) ? body.skills : [],
+      has_resume: false,
+      application_count: 0,
+      profile_completion: 70,
+      is_placed: false,
+      placement: null,
+    };
+    mockStudentStore = [created, ...mockStudentStore];
+    return { data: created };
+  }
+
+  if (method === "put" && detailMatch) {
+    const id = Number(detailMatch[1]);
+    const body = parseMockPayload(rawBody);
+    let updated = null;
+    mockStudentStore = mockStudentStore.map((item) => {
+      if (item.id !== id) return item;
+      updated = {
+        ...item,
+        name: body.full_name ?? item.name,
+        email: body.email ?? item.email,
+        phone: "phone" in body ? body.phone : item.phone,
+        enrollment_no: body.enrollment_no ?? item.enrollment_no,
+        department: body.department ?? item.department,
+        cgpa: body.cgpa !== undefined ? Number(body.cgpa) : item.cgpa,
+        backlogs: body.backlogs !== undefined ? Number(body.backlogs) : item.backlogs,
+        graduation_year:
+          body.graduation_year !== undefined ? Number(body.graduation_year) : item.graduation_year,
+        skills: Array.isArray(body.skills) ? body.skills : item.skills,
+      };
+      return updated;
+    });
+    return { data: updated || { message: "Student updated in preview mode." } };
+  }
+
+  if (method === "delete" && detailMatch) {
+    const id = Number(detailMatch[1]);
+    mockStudentStore = mockStudentStore.filter((item) => item.id !== id);
+    return { data: { message: "Student record deleted." } };
+  }
+
+  const term = String(params?.q || "").trim().toLowerCase();
+  const branch = String(params?.department || params?.branch || "").trim();
+  const batch = params?.graduation_year ? Number(params.graduation_year) : null;
+  const placed = params?.placed;
+  const jobId = params?.job_id ? Number(params.job_id) : null;
+  const job = jobId ? MOCK_JOBS.find((item) => item.id === jobId) : null;
+
+  let filtered = mockStudentStore.filter((student) => {
+    if (term) {
+      const hit =
+        student.name?.toLowerCase().includes(term) ||
+        student.email?.toLowerCase().includes(term) ||
+        student.enrollment_no?.toLowerCase().includes(term);
+      if (!hit) return false;
+    }
+    if (branch && student.department !== branch) return false;
+    if (batch && Number(student.graduation_year) !== batch) return false;
+    if (placed === "true" && !student.is_placed) return false;
+    if (placed === "false" && student.is_placed) return false;
+    return true;
+  });
+
+  if (job) {
+    filtered = filtered.map((student) => ({
+      ...student,
+      eligibility: evaluateMockEligibility(student, job),
+    }));
+  }
+
+  const total = filtered.length;
+  const perPage = Math.max(1, Number(params?.per_page || 10));
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  const page = Math.min(Math.max(1, Number(params?.page || 1)), pages);
+  const start = (page - 1) * perPage;
+
+  return {
+    data: filtered.slice(start, start + perPage),
+    meta: { page, per_page: perPage, total, pages: total === 0 ? 0 : pages },
+  };
+}
+
+/** Shared mock endpoint resolver returning `{ data, meta }` when paginated. */
+export function resolveMockResponse(url = "", method = "get", params = {}, rawBody) {
   const cleanUrl = String(url).split("?")[0].toLowerCase();
   const normalizedMethod = String(method || "get").toLowerCase();
 
+  if (cleanUrl.includes("/students/me")) {
+    if (normalizedMethod === "get") return { data: MOCK_STUDENT_ANALYTICS.profile };
+    return { data: { message: "Action saved in preview mode.", success: true } };
+  }
+  if (cleanUrl.includes("/students")) {
+    return handleMockStudents(cleanUrl, normalizedMethod, params, rawBody);
+  }
+
   if (["post", "put", "patch", "delete"].includes(normalizedMethod)) {
     if (cleanUrl.includes("/auth/logout")) {
-      return { message: "Signed out successfully." };
+      return { data: { message: "Signed out successfully." } };
     }
-    return { message: "Action saved in preview mode.", success: true };
+    return { data: { message: "Action saved in preview mode.", success: true } };
   }
 
   if (cleanUrl.includes("/auth/me")) {
     const storedUser = JSON.parse(localStorage.getItem("campushire_user") || "null");
-    return (
-      storedUser || {
+    return {
+      data: storedUser || {
         id: 1,
         full_name: "Dr. Priya Raman",
         role: "admin",
         email: "admin@campushire.edu",
-      }
-    );
+      },
+    };
   }
-  if (cleanUrl.includes("/analytics/admin")) return MOCK_ADMIN_ANALYTICS;
-  if (cleanUrl.includes("/analytics/student")) return MOCK_STUDENT_ANALYTICS;
-  if (cleanUrl.includes("/analytics/company")) return MOCK_COMPANY_ANALYTICS;
-  if (cleanUrl.includes("/analytics/reports")) return MOCK_REPORTS;
-  if (cleanUrl.includes("/public/overview")) return MOCK_OVERVIEW;
+  if (cleanUrl.includes("/analytics/admin")) return { data: MOCK_ADMIN_ANALYTICS };
+  if (cleanUrl.includes("/analytics/student")) return { data: MOCK_STUDENT_ANALYTICS };
+  if (cleanUrl.includes("/analytics/company")) return { data: MOCK_COMPANY_ANALYTICS };
+  if (cleanUrl.includes("/analytics/reports")) return { data: MOCK_REPORTS };
+  if (cleanUrl.includes("/public/overview")) return { data: MOCK_OVERVIEW };
 
   const eligibleMatch = cleanUrl.match(/\/jobs\/(\d+)\/eligible-students/);
   if (eligibleMatch) {
     const jobId = Number(eligibleMatch[1]);
     const job = MOCK_JOBS.find((item) => item.id === jobId) || MOCK_JOBS[0];
-    return MOCK_STUDENTS.map((student) => ({
-      student,
-      eligibility: evaluateMockEligibility(student, job),
-      has_applied: MOCK_APPLICATIONS.some(
-        (app) => app.student?.id === student.id && app.job?.id === job.id
-      ),
-    }));
+    return {
+      data: mockStudentStore.map((student) => ({
+        student,
+        eligibility: evaluateMockEligibility(student, job),
+        has_applied: MOCK_APPLICATIONS.some(
+          (app) => app.student?.id === student.id && app.job?.id === job.id
+        ),
+      })),
+    };
   }
 
   const jobDetailMatch = cleanUrl.match(/\/jobs\/(\d+)$/);
   if (jobDetailMatch) {
     const jobId = Number(jobDetailMatch[1]);
-    return MOCK_JOBS.find((item) => item.id === jobId) || MOCK_JOBS[0];
+    return { data: MOCK_JOBS.find((item) => item.id === jobId) || MOCK_JOBS[0] };
   }
 
-  if (cleanUrl.includes("/jobs")) return MOCK_JOBS;
-  if (cleanUrl.includes("/meta")) return MOCK_META;
-  if (cleanUrl.includes("/companies/me")) return MOCK_COMPANY_ANALYTICS.company;
-  if (cleanUrl.includes("/companies")) return MOCK_COMPANIES;
-  if (cleanUrl.includes("/students/me")) return MOCK_STUDENT_ANALYTICS.profile;
-  if (cleanUrl.includes("/students")) return MOCK_STUDENTS;
-  if (cleanUrl.includes("/applications")) return MOCK_APPLICATIONS;
-  if (cleanUrl.includes("/placements")) return MOCK_PLACEMENTS;
+  if (cleanUrl.includes("/jobs")) return { data: MOCK_JOBS };
+  if (cleanUrl.includes("/meta")) return { data: MOCK_META };
+  if (cleanUrl.includes("/companies/me")) return { data: MOCK_COMPANY_ANALYTICS.company };
+  if (cleanUrl.includes("/companies")) return { data: MOCK_COMPANIES };
+  if (cleanUrl.includes("/applications")) return { data: MOCK_APPLICATIONS };
+  if (cleanUrl.includes("/placements")) return { data: MOCK_PLACEMENTS };
 
   return null;
+}
+
+/** Shared mock endpoint resolver used by both demo mode and offline fallback. */
+export function resolveMockPayload(url = "", method = "get", params = {}, rawBody) {
+  return resolveMockResponse(url, method, params, rawBody)?.data ?? null;
 }
